@@ -1,0 +1,42 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules
+
+# Next.js
+.next
+out
+
+# NestJS
+dist
+
+# Coverage
+coverage
+
+# Logs
+logs
+*.log
+
+# Local assets not required in repo
+UI Screens/
+SaveKart - Grocery Price Comparison Platform.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Build artifacts
+build/
+*.tsbuildinfo
+
+# Misc
+*.pem

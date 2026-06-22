@@ -1,0 +1,35 @@
+{
+  "name": "savekart",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev -w @savekart/web",
+    "dev:api": "npm run build:shared && npm run dev -w @savekart/api",
+    "build": "npm run build -w @savekart/shared && npm run build -w @savekart/api && npm run build -w @savekart/web",
+    "build:shared": "npm run build -w @savekart/shared",
+    "prisma:generate": "npm run prisma:generate -w @savekart/api",
+    "prisma:migrate": "npm run prisma:migrate -w @savekart/api",
+    "prisma:migrate:dev": "npm run prisma:migrate:dev -w @savekart/api",
+    "prisma:seed": "npm run prisma:seed -w @savekart/api",
+    "lint": "npm run lint -w @savekart/shared && npm run lint -w @savekart/api && npm run lint -w @savekart/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,css}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.28.0",
+    "eslint-config-prettier": "^10.1.5",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  Zepto
+  Blinkit
+  Instamart
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  slug        String          @unique
+  displayName String
+  category    String?
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  prices      PlatformPrice[]
+
+  @@map("products")
+}
+
+model PlatformPrice {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  platform  Platform
+  price     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, platform])
+  @@map("platform_prices")
+}
+
+model PlatformConfig {
+  id                 String   @id @default(uuid())
+  platform           Platform @unique
+  deliveryFee        Decimal  @db.Decimal(10, 2)
+  deliveryEtaMinutes Int
+
+  @@map("platform_config")
+}
+
+model Search {
+  id              String   @id @default(cuid())
+  pincode         String
+  items           Json
+  winner          String
+  cartTotal       Int
+  savings         Int
+  fastestPlatform String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([pincode])
+  @@map("searches")
+}

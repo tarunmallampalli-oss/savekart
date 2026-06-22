@@ -1,0 +1,1 @@
+export const PLATFORM_PROVIDER = Symbol('PLATFORM_PROVIDER');
