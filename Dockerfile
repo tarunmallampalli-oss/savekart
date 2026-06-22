@@ -26,13 +26,15 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/
-RUN npm ci --workspace=@savekart/shared --workspace=@savekart/api --include-workspace-root --omit=dev
+COPY apps/api/prisma ./apps/api/prisma
+
+# Skip postinstall (prisma generate) — client is copied from the builder stage.
+RUN npm ci --workspace=@savekart/shared --workspace=@savekart/api --include-workspace-root --omit=dev --ignore-scripts
 
 COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
-COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
 COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 COPY --from=builder /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
 

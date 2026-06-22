@@ -31,8 +31,9 @@ The Docker build:
 
 1. Runs `npm ci` from the root `package.json`
 2. Builds `@savekart/shared` first
-3. Builds `@savekart/api` (includes `prisma generate`)
-4. Starts the API from `apps/api`
+3. Builds `@savekart/api` (includes `prisma generate` in the builder stage)
+4. Production image copies the generated Prisma client from the builder (runner `npm ci` uses `--ignore-scripts` to skip `postinstall`)
+5. Starts the API from `apps/api`
 
 ### 2. Attach PostgreSQL
 
