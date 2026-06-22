@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
     "dev:web": "npm run dev -w @savekart/web",
-    "dev:api": "npm run build:shared && npm run dev -w @savekart/api",
-    "build": "npm run build -w @savekart/shared && npm run build -w @savekart/api && npm run build -w @savekart/web",
+    "dev:api": "npm run build:shared && npm run prisma:generate -w @savekart/api && npm run dev -w @savekart/api",
+    "build": "npm run build -w @savekart/shared && npm run prisma:generate -w @savekart/api && npm run build -w @savekart/api && npm run build -w @savekart/web",
     "build:shared": "npm run build -w @savekart/shared",
     "prisma:generate": "npm run prisma:generate -w @savekart/api",
     "prisma:migrate": "npm run prisma:migrate -w @savekart/api",

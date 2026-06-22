@@ -14,9 +14,11 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared ./packages/shared
+COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api ./apps/api
 
 RUN npm run build --workspace=@savekart/shared
+RUN npx prisma generate --schema=apps/api/prisma/schema.prisma
 RUN npm run build --workspace=@savekart/api
 
 FROM base AS runner
@@ -28,8 +30,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/
 COPY apps/api/prisma ./apps/api/prisma
 
-# Skip postinstall (prisma generate) — client is copied from the builder stage.
-RUN npm ci --workspace=@savekart/shared --workspace=@savekart/api --include-workspace-root --omit=dev --ignore-scripts
+RUN npm ci --workspace=@savekart/shared --workspace=@savekart/api --include-workspace-root --omit=dev
 
 COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
@@ -41,4 +42,4 @@ COPY --from=builder /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
 WORKDIR /app/apps/api
 EXPOSE 3001
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --schema=prisma/schema.prisma && node dist/main.js"]
