@@ -102,6 +102,31 @@ describe('DebugController', () => {
     expect(quickCommerceDebugServiceMock.search).toHaveBeenCalledWith('milk', '500081');
   });
 
+  it('returns sanitized quickcommerce search errors instead of generic 500', async () => {
+    quickCommerceDebugServiceMock.search.mockResolvedValue({
+      ok: false,
+      provider: 'QuickCommerce',
+      status: 502,
+      message: 'fetch failed',
+      url: 'https://api.quickcommerceapi.com/v1/groupsearch?q=milk&pincode=500081',
+      apiKeyPresent: false,
+    });
+
+    await request(app.getHttpServer())
+      .get('/debug/quickcommerce/search')
+      .query({ q: 'milk', pincode: '500081' })
+      .set('x-admin-token', 'test-admin-token')
+      .expect(502)
+      .expect({
+        ok: false,
+        provider: 'QuickCommerce',
+        status: 502,
+        message: 'fetch failed',
+        url: 'https://api.quickcommerceapi.com/v1/groupsearch?q=milk&pincode=500081',
+        apiKeyPresent: false,
+      });
+  });
+
   it('returns quickcommerce match summary from GET /debug/quickcommerce/match', async () => {
     quickCommerceDebugServiceMock.match.mockResolvedValue({
       requestedItem: 'milk',
