@@ -4,6 +4,7 @@ export const MOCK_COMPARE_RESULT: CompareResponse = {
   winner: 'Zepto',
   savings: 24,
   cartTotal: 832,
+  fastestPlatform: 'Blinkit',
   platforms: [
     {
       name: 'Zepto',
@@ -11,6 +12,7 @@ export const MOCK_COMPARE_RESULT: CompareResponse = {
       deliveryFee: 15,
       deliveryEtaMinutes: 12,
       isWinner: true,
+      isFastest: false,
     },
     {
       name: 'Instamart',
@@ -18,6 +20,7 @@ export const MOCK_COMPARE_RESULT: CompareResponse = {
       deliveryFee: 15,
       deliveryEtaMinutes: 15,
       isWinner: false,
+      isFastest: false,
     },
     {
       name: 'Blinkit',
@@ -25,6 +28,7 @@ export const MOCK_COMPARE_RESULT: CompareResponse = {
       deliveryFee: 10,
       deliveryEtaMinutes: 10,
       isWinner: false,
+      isFastest: true,
     },
   ],
   items: [
