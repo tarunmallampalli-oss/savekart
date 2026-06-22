@@ -54,7 +54,15 @@ See [Required environment variables](#required-environment-variables) below.
 On each deploy the container:
 
 1. Runs `npx prisma migrate deploy` (applies pending migrations)
-2. Starts the API with `node dist/main.js`
+2. Starts the API with compiled JavaScript: `node dist/main.js`
+
+**Production start command:** Railway runs `npm run start`, which must **not** use the Nest CLI (`nest start`). The Nest CLI is a dev dependency only. Production uses:
+
+```json
+"start": "node dist/main.js"
+```
+
+Set Railway **Start Command** to `npm run start` (default) or leave the Docker `CMD` as-is. Do not use `nest start` in production.
 
 ### 6. Verify
 
@@ -178,10 +186,17 @@ curl http://localhost:3001/health
 ```bash
 npm ci
 npm run build -w @savekart/shared
+npm run prisma:generate -w @savekart/api
 npm run build -w @savekart/api
 cd apps/api
-npx prisma migrate deploy
-node dist/main.js
+npx prisma migrate deploy --schema=prisma/schema.prisma
+npm run start
+```
+
+Local development with hot reload:
+
+```bash
+npm run start:dev -w @savekart/api
 ```
 
 ## Debug endpoints
@@ -199,6 +214,7 @@ Do not expose debug routes publicly without this header.
 | Issue | Fix |
 |-------|-----|
 | `Cannot find module '@savekart/shared'` | Use repository root as Railway root; use root `Dockerfile`; do not set root directory to `apps/api` |
+| `sh: nest: not found` | Production must use `npm run start` (`node dist/main.js`), not `nest start` |
 | App crashes on boot | Check Railway logs for missing `DATABASE_URL`, `CORS_ORIGIN`, or `ADMIN_DEBUG_TOKEN` |
 | Healthcheck fails | Use `/health`, not `/api/health` |
 | CORS errors from frontend | Set `CORS_ORIGIN` to exact Vercel URL (no trailing slash mismatch) |
