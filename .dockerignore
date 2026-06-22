@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/.next
+**/out
+**/dist
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+UI Screens
+SaveKart - Grocery Price Comparison Platform.pdf
+*.log
+apps/web

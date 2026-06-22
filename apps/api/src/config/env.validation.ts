@@ -1,7 +1,6 @@
 const REQUIRED_ENV_VARS = [
   'DATABASE_URL',
   'CORS_ORIGIN',
-  'REDIS_URL',
   'ADMIN_DEBUG_TOKEN',
 ] as const;
 

@@ -13,6 +13,12 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment(baseEnv)).not.toThrow();
   });
 
+  it('passes without REDIS_URL because Redis cache is optional', () => {
+    const { REDIS_URL: _removed, ...envWithoutRedis } = baseEnv;
+
+    expect(() => validateEnvironment(envWithoutRedis)).not.toThrow();
+  });
+
   it('requires QUICKCOMMERCE_API_KEY when live API is enabled', () => {
     expect(() =>
       validateEnvironment({
