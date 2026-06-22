@@ -5,10 +5,12 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 
 import { AppModule } from './app.module';
+import { runDatabaseBootstrap } from './database/database-bootstrap';
 import { validateEnvironment } from './config/env.validation';
 
 async function bootstrap() {
   validateEnvironment();
+  await runDatabaseBootstrap();
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const port = process.env.PORT ?? 3001;

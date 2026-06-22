@@ -53,8 +53,9 @@ See [Required environment variables](#required-environment-variables) below.
 
 On each deploy the container:
 
-1. Runs `npx prisma migrate deploy` (applies pending migrations)
+1. Optionally runs `npx prisma migrate deploy` via Docker `CMD` (see [Database initialization](#database-initialization))
 2. Starts the API with compiled JavaScript: `node dist/main.js`
+3. On startup, may run migrations and/or one-time seed when `DATABASE_AUTO_MIGRATE` / `DATABASE_AUTO_SEED` are enabled
 
 **Production start command:** Railway runs `npm run start`, which must **not** use the Nest CLI (`nest start`). The Nest CLI is a dev dependency only. Production uses:
 
@@ -121,6 +122,42 @@ If unset or unreachable, the API starts normally and compare caching is disabled
 
 `QUICKCOMMERCE_API_KEY` is **required** only when `QUICKCOMMERCE_USE_REAL_API=true`.
 
+### Database initialization (Railway)
+
+Set these on the **API service** when you want the app to prepare the database on boot (recommended for first deploy):
+
+| Variable | Description | Recommended (Railway) |
+|----------|-------------|------------------------|
+| `DATABASE_AUTO_MIGRATE` | Run `prisma migrate deploy` before the API listens | `true` |
+| `DATABASE_AUTO_SEED` | Seed catalog **only if** the `products` table is empty | `true` (first deploy), then `false` |
+
+Behavior:
+
+- **`DATABASE_AUTO_MIGRATE=true`** — logs `[Database] Running migrations` then `[Database] Migrations complete` (or fails startup on error).
+- **`DATABASE_AUTO_SEED=true`** — checks `products` row count; if zero, runs idempotent upsert seed once and logs `[Database] Running seed` / `[Database] Seed complete`. Restarts skip seed when products already exist.
+
+Manual CLI (from `apps/api` or via workspace):
+
+```bash
+npm run db:migrate -w @savekart/api
+npm run db:seed -w @savekart/api
+```
+
+The Docker `CMD` also runs `prisma migrate deploy` before `node dist/main.js`. With `DATABASE_AUTO_MIGRATE=true`, migrate may run twice per deploy (safe and idempotent). To avoid duplication, set `DATABASE_AUTO_MIGRATE=true` and change the Docker `CMD` to `node dist/main.js` only, or leave both for belt-and-suspenders.
+
+**Minimum Railway variables for a fresh API + Postgres deploy:**
+
+| Variable | Value |
+|----------|--------|
+| `DATABASE_URL` | From Railway Postgres (reference or copy) |
+| `CORS_ORIGIN` | Your Vercel frontend URL |
+| `ADMIN_DEBUG_TOKEN` | Long random secret |
+| `DATABASE_AUTO_MIGRATE` | `true` |
+| `DATABASE_AUTO_SEED` | `true` (first deploy) |
+| `REDIS_URL` | Optional — from Railway Redis if used |
+
+`PORT` is injected by Railway automatically.
+
 ## Health check
 
 | Path | Method | Auth | Purpose |
@@ -129,27 +166,29 @@ If unset or unreachable, the API starts normally and compare caching is disabled
 
 Returns `200` with `{ "status": "ok", "service": "savekart-api" }`.
 
-## Prisma migrations
+## Prisma migrations and seed
 
 Migrations live in `apps/api/prisma/migrations/`.
 
-Production command (run automatically in Docker `CMD`):
+Production deploy:
 
 ```bash
-npx prisma migrate deploy
+npm run db:migrate -w @savekart/api
 ```
 
-Local equivalent:
+Local development migrate:
 
 ```bash
-npm run prisma:migrate -w @savekart/api
+npm run prisma:migrate:dev -w @savekart/api
 ```
 
-Seeding is **not** run in production. Seed locally with:
+Seed (idempotent upserts; safe to re-run manually):
 
 ```bash
-npm run prisma:seed -w @savekart/api
+npm run db:seed -w @savekart/api
 ```
+
+Automatic seed on Railway: set `DATABASE_AUTO_SEED=true`. The API seeds only when the `products` table is empty, so restarts do not reseed.
 
 ## Redis behavior
 
